@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亚马逊</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#333;font-family:'Segoe UI',Arial,sans-serif;min-height:100vh}
+h1{padding:15px;background:#fff;text-align:center;font-size:24px;color:#ff9900;border-bottom:3px solid #ff9900}
+.subtitle{text-align:center;padding:8px;background:#f8f9fa;color:#666;font-size:13px;border-bottom:1px solid #ddd}
+#game{display:grid;grid-template-columns:260px 1fr 280px;gap:10px;padding:10px;max-width:1500px;margin:0 auto}
+.panel{background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:12px;margin-bottom:8px;box-shadow:0 2px 4px rgba(0,0,0,0.05)}
+.panel h3{margin:0 0 10px;font-size:13px;color:#ff9900;border-bottom:2px solid #ff9900;padding-bottom:6px}
+.stat-row{display:flex;justify-content:space-between;margin:5px 0;font-size:12px;padding:4px 6px;background:#f8f9fa;border-radius:4px}
+.stat-label{color:#666}
+.stat-value{font-weight:bold;color:#ff9900}
+.stat-value.good{color:#28a745}
+.stat-value.bad{color:#dc3545}
+.stat-bar{height:6px;background:#e9ecef;border-radius:3px;margin-top:2px}
+.stat-bar-fill{height:100%;border-radius:3px;transition:width 0.3s}
+button{background:linear-gradient(180deg,#f7dfa5,#f0c14b);border:1px solid #a88734;color:#111;padding:8px 12px;margin:2px;border-radius:5px;cursor:pointer;font-size:11px;transition:all 0.2s}
+button:hover{background:linear-gradient(180deg,#f5d78e,#eeb933)}
+button:disabled{background:#e9ecef;border-color:#ccc;color:#999;cursor:not-allowed}
+button.success{background:linear-gradient(180deg,#68d391,#48bb78);border-color:#38a169;color:#fff}
+button.warning{background:linear-gradient(180deg,#fca5a5,#f87171);border-color:#dc3545;color:#fff}
+.tab-container{display:flex;gap:4px;margin-bottom:8px}
+.tab{flex:1;padding:6px;font-size:11px;background:#f8f9fa;border:1px solid #ddd;border-radius:4px}
+.tab.active{background:#ff9900;color:#fff;border-color:#ff9900}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.action-btn{display:flex;flex-direction:column;align-items:center;padding:8px 4px;font-size:10px;text-align:center}
+.action-btn .icon{font-size:16px;margin-bottom:2px}
+.action-btn .cost{font-size:9px;color:#dc3545;margin-top:1px}
+.action-btn .effect{font-size:9px;color:#28a745}
+.log{background:#f8f9fa;border:1px solid #e0e0e0;border-radius:6px;height:150px;overflow-y:auto;padding:6px;font-size:10px}
+.log-entry{padding:2px 5px;border-radius:3px;margin:2px 0}
+.log-entry.profit{background:rgba(40,167,69,0.1);color:#28a745}
+.log-entry.loss{background:rgba(220,53,69,0.1);color:#dc3545}
+.log-entry.event{background:rgba(255,153,0,0.1);color:#ff9900}
+.log-entry.info{background:rgba(0,123,255,0.1);color:#007bff}
+.event{background:#fffbeb;border:2px solid #ff9900;border-radius:8px;padding:10px}
+.event-title{font-weight:bold;color:#ff9900;margin-bottom:5px;font-size:13px}
+.event-desc{color:#555;font-size:11px;margin-bottom:6px}
+.choice{display:block;width:100%;margin-top:5px;text-align:left;padding:8px}
+.product-card{background:#fff;border:2px solid #e0e0e0;border-radius:6px;padding:8px;margin:5px 0;cursor:pointer}
+.product-card:hover{border-color:#ff9900}
+.product-card.selected{border-color:#28a745;background:#f0fff4}
+.product-name{font-weight:bold;color:#ff9900;font-size:12px}
+.product-stats{font-size:10px;color:#666;margin-top:3px}
+.tag{display:inline-block;padding:1px 5px;border-radius:6px;font-size:9px;margin-right:2px;color:#fff}
+.tag-high{background:#dc3545}
+.tag-medium{background:#ff9900}
+.tag-low{background:#28a745}
+.tag-growing{background:#6f42c1}
+.float-msg{position:fixed;top:70px;right:20px;background:#ff9900;color:#fff;padding:10px 16px;border-radius:6px;display:none;z-index:1000;font-weight:bold;box-shadow:0 4px 12px rgba(255,153,0,0.3)}
+.achievement{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#ff9900,#ffb84d);color:#fff;padding:20px 30px;border-radius:12px;display:none;z-index:2000;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,0.3)}
+.competitor{background:#f8f9fa;padding:6px;border-radius:5px;margin:4px 0;font-size:10px;border-left:3px solid #dc3545}
+.news-item{padding:5px;background:#f8f9fa;border-radius:4px;font-size:10px;color:#555;margin:3px 0;border:1px solid #e0e0e0}
+.milestone{padding:6px;background:#f8f9fa;border-radius:5px;margin:3px 0;font-size:10px;display:flex;justify-content:space-between;align-items:center}
+.milestone.completed{background:#d4edda;border:1px solid #28a745}
+.milestone-reward{color:#ff9900;font-weight:bold}
+.chart-container{height:80px;background:#f8f9fa;border-radius:6px;padding:8px;display:flex;align-items:flex-end;gap:2px}
+.chart-bar{background:linear-gradient(180deg,#ff9900,#ffb84d);border-radius:2px 2px 0 0;min-width:8px;flex:1}
+.season-banner{padding:8px;text-align:center;border-radius:6px;margin-bottom:8px;font-size:12px;font-weight:bold}
+.season-spring{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.season-summer{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.season-autumn{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}
+.season-winter{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+#left,#right,#center{overflow-y:auto;max-height:calc(100vh - 90px)}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:2000;padding:15px;overflow-y:auto}
+.modal-content{max-width:750px;margin:0 auto;background:#fff;border-radius:10px;padding:15px;border:2px solid #ff9900}
+.modal h2{color:#ff9900;margin:0 0 12px;text-align:center;font-size:18px}
+@media(max-width:1000px){#game{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>🛒 亚马逊</h1>
+<div class="subtitle">
+  <span id="dayInfo">📆 第1天 | 🌸 春季</span>
+  <span style="margin-left:12px" id="weatherInfo">☀️ 晴朗 +10%</span>
+  <span style="margin-left:12px" id="holidayInfo"></span>
+</div>
+
+<div id="game">
+  <div id="left">
+    <div class="panel">
+      <h3>📊 经营数据</h3>
+      <div class="stat-row"><span class="stat-label">💰 资金</span><span class="stat-value" id="money">¥30,000</span></div>
+      <div class="stat-row"><span class="stat-label">📦 库存</span><span class="stat-value" id="stock">200</span></div>
+      <div class="stat-row"><span class="stat-label">📈 流量</span><span class="stat-value" id="traffic">100</span></div>
+      <div class="stat-row"><span class="stat-label">🔄 转化率</span><span class="stat-value" id="conversion">8%</span></div>
+      <div style="margin-top:6px">
+        <div class="stat-row"><span class="stat-label">⭐ 评分</span><span class="stat-value good" id="rating">4.50</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="ratingBar" style="width:75%;background:#28a745"></div></div>
+      </div>
+      <div style="margin-top:4px">
+        <div class="stat-row"><span class="stat-label">🏆 品牌</span><span class="stat-value" id="brand">30</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="brandBar" style="width:30%;background:#8b5cf6"></div></div>
+      </div>
+      <div style="margin-top:4px">
+        <div class="stat-row"><span class="stat-label">⚠️ 风险</span><span class="stat-value bad" id="risk">10</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="riskBar" style="width:10%;background:#dc3545"></div></div>
+      </div>
+      <div style="margin-top:4px">
+        <div class="stat-row"><span class="stat-label">🔁 复购率</span><span class="stat-value" id="repeatRate">10%</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>🎯 当前产品</h3>
+      <div id="currentProduct">点击选择产品</div>
+      <button onclick="showProducts()" style="width:100%;margin-top:6px">🛍️ 选择产品</button>
+    </div>
+
+    <div class="panel">
+      <h3>📈 销售趋势</h3>
+      <div class="chart-container" id="salesChart"></div>
+    </div>
+
+    <div class="panel">
+      <h3>🏆 成就目标</h3>
+      <div id="milestones"></div>
+    </div>
+  </div>
+
+  <div id="center">
+    <div id="seasonBanner" class="season-banner" style="display:none"></div>
+    
+    <div class="panel">
+      <h3>📊 今日报告</h3>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center">
+        <div style="background:#f8f9fa;padding:8px;border-radius:6px">
+          <div style="font-size:18px;color:#007bff" id="orders">0</div>
+          <div style="font-size:9px;color:#666">订单</div>
+        </div>
+        <div style="background:#f8f9fa;padding:8px;border-radius:6px">
+          <div style="font-size:18px;color:#28a745" id="revenue">¥0</div>
+          <div style="font-size:9px;color:#666">营收</div>
+        </div>
+        <div style="background:#f8f9fa;padding:8px;border-radius:6px">
+          <div style="font-size:18px;color:#dc3545" id="cost">¥0</div>
+          <div style="font-size:9px;color:#666">成本</div>
+        </div>
+        <div style="background:#f8f9fa;padding:8px;border-radius:6px">
+          <div style="font-size:18px" id="profit">¥0</div>
+          <div style="font-size:9px;color:#666">利润</div>
+        </div>
+      </div>
+      <div style="margin-top:6px;padding:6px;background:#f8f9fa;border-radius:5px;font-size:11px;display:flex;justify-content:space-between">
+        <span><span style="color:#666">累计利润:</span> <span style="color:#ff9900;font-weight:bold" id="totalProfit">¥0</span></span>
+        <span><span style="color:#666">排名:</span> <span style="color:#6f42c1;font-weight:bold" id="marketRank">#4</span></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>⚙️ 经营操作</h3>
+      <div class="tab-container">
+        <button class="tab active" onclick="showTab('basic')">基础运营</button>
+        <button class="tab" onclick="showTab('marketing')">营销推广</button>
+        <button class="tab" onclick="showTab('advanced')">高级策略</button>
+      </div>
+      
+      <div id="tab-basic" class="tab-content active">
+        <div class="action-grid">
+          <button class="action-btn" onclick="act('purchase')"><span class="icon">📦</span>补货<span class="cost">-¥2000</span><span class="effect">+100库存</span></button>
+          <button class="action-btn" onclick="act('quality')"><span class="icon">✨</span>品质升级<span class="cost">-¥1500</span><span class="effect">转化+2%</span></button>
+          <button class="action-btn" onclick="act('customer')"><span class="icon">💬</span>客服优化<span class="cost">-¥800</span><span class="effect">评分+0.1</span></button>
+          <button class="action-btn" onclick="act('logistics')"><span class="icon">🚚</span>物流升级<span class="cost">-¥1000</span><span class="effect">评分+0.08</span></button>
+        </div>
+      </div>
+      
+      <div id="tab-marketing" class="tab-content">
+        <div class="action-grid">
+          <button class="action-btn" onclick="act('ads')"><span class="icon">📣</span>站内广告<span class="cost">-¥1500</span><span class="effect">流量+50</span></button>
+          <button class="action-btn" onclick="act('coupon')"><span class="icon">🎟️</span>优惠券<span class="cost">-¥600</span><span class="effect">转化+3%</span></button>
+          <button class="action-btn" onclick="act('flash')"><span class="icon">⚡</span>限时秒杀<span class="cost">-¥1200</span><span class="effect">流量+80</span></button>
+          <button class="action-btn" onclick="act('social')"><span class="icon">📱</span>社媒推广<span class="cost">-¥2000</span><span class="effect">品牌+5</span></button>
+        </div>
+      </div>
+      
+      <div id="tab-advanced" class="tab-content">
+        <div class="action-grid">
+          <button class="action-btn" onclick="act('kol')"><span class="icon">🌟</span>网红合作<span class="cost">-¥5000</span><span class="effect">流量+150</span></button>
+          <button class="action-btn" onclick="act('bundle')"><span class="icon">🎁</span>组合套餐<span class="cost">-¥1000</span><span class="effect">客单价+15%</span></button>
+          <button class="action-btn" onclick="act('vip')"><span class="icon">👑</span>会员体系<span class="cost">-¥3000</span><span class="effect">复购+8%</span></button>
+          <button class="action-btn warning" onclick="act('priceCut')"><span class="icon">📉</span>降价抢量<span class="cost">利润-20%</span><span class="effect">流量+100</span></button>
+        </div>
+      </div>
+      
+      <div style="margin-top:8px;display:flex;gap:6px">
+        <button class="success" style="flex:1" onclick="nextDay()">✅ 结束今天</button>
+        <button style="flex:0.4" onclick="showStrategy()">📋 分析</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📜 日志</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <div id="right">
+    <div class="panel">
+      <h3>⚡ 今日事件</h3>
+      <div id="eventBox"><div style="text-align:center;padding:15px;color:#999">🌤️ 今天风平浪静</div></div>
+    </div>
+
+    <div class="panel" id="warningPanel" style="display:none">
+      <h3>⚠️ 经营警告</h3>
+      <div id="warnings"></div>
+    </div>
+
+    <div class="panel">
+      <h3>💼 竞争对手</h3>
+      <div id="competitors"></div>
+    </div>
+
+    <div class="panel">
+      <h3>📰 市场动态</h3>
+      <div id="marketNews"></div>
+    </div>
+  </div>
+</div>
+
+<div class="float-msg" id="floatMsg"></div>
+<div class="achievement" id="achievement"></div>
+
+<div class="modal" id="productModal">
+  <div class="modal-content">
+    <h2>🛍️ 选择产品</h2>
+    <p style="text-align:center;font-size:11px;color:#666;margin-bottom:10px">不同产品有不同的利润率、需求和竞争程度</p>
+    <div id="productList" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    <div style="text-align:center;margin-top:12px"><button onclick="closeProducts()">关闭</button></div>
+  </div>
+</div>
+
+<div class="modal" id="strategyModal">
+  <div class="modal-content">
+    <h2>📊 市场分析</h2>
+    <div id="strategyContent"></div>
+    <div style="text-align:center;margin-top:12px"><button onclick="closeStrategy()">关闭</button></div>
+  </div>
+</div>
+
+<script>
+var G = {
+  day: 1, money: 30000, stock: 200, traffic: 100, rating: 4.5, brand: 30, risk: 10,
+  conversion: 8, repeatRate: 10, avgPriceBonus: 0,
+  totalProfit: 0, totalOrders: 0, marketRank: 4,
+  product: null, season: 'spring', weather: null, isHoliday: false, holidayName: '',
+  salesHistory: [],
+  daily: {orders:0, revenue:0, cost:0, profit:0},
+  flags: {coupon:false, priceCut:false, bundle:false, vip:false},
+  achievements: {firstSale:false, day7:false, day15:false, day30:false, profit10k:false, profit50k:false, rating48:false, orders100:false, orders500:false, brand50:false, brand80:false, rank1:false}
+};
+
+var PRODUCTS = [
+  {id:'electronics', name:'📱 智能手环', category:'电子产品', price:89, cost:35, margin:60, demand:'high', competition:'high', seasonBonus:{summer:1.3,winter:0.8}, desc:'高需求爆款，竞争激烈', tips:'多投广告，关注评分'},
+  {id:'fashion', name:'👕 潮牌T恤', category:'服装', price:69, cost:18, margin:74, demand:'medium', competition:'medium', seasonBonus:{spring:1.2,summer:1.4,autumn:1.1,winter:0.6}, desc:'利润率极高，季节性明显', tips:'夏季大力推广'},
+  {id:'home', name:'🏠 北欧台灯', category:'家居', price:128, cost:45, margin:65, demand:'medium', competition:'low', seasonBonus:{winter:1.3,autumn:1.2}, desc:'竞争少，适合品牌化', tips:'走精品路线'},
+  {id:'beauty', name:'💄 护肤套装', category:'美妆', price:168, cost:55, margin:67, demand:'high', competition:'high', seasonBonus:{spring:1.2,winter:1.3}, desc:'高客单价，复购率高', tips:'发展会员体系'},
+  {id:'pets', name:'🐕 宠物玩具', category:'宠物', price:79, cost:22, margin:72, demand:'growing', competition:'low', seasonBonus:{}, desc:'蓝海市场，增长快', tips:'抢占市场'},
+  {id:'food', name:'🍪 进口零食', category:'食品', price:99, cost:40, margin:60, demand:'high', competition:'medium', seasonBonus:{spring:1.5,winter:1.4}, desc:'节日送礼爆款', tips:'节前备货'}
+];
+
+var COMPETITORS = [
+  {name:'🏪 品质优选', share:28, strategy:'高品质', power:85},
+  {name:'💰 低价批发', share:22, strategy:'价格战', power:70},
+  {name:'📣 营销达人', share:18, strategy:'广告轰炸', power:75},
+  {name:'🆕 新锐小店', share:8, strategy:'差异化', power:40}
+];
+
+var WEATHERS = [
+  {name:'☀️ 晴朗', effect:1.1, desc:'+10%'},
+  {name:'🌧️ 雨天', effect:0.85, desc:'-15%'},
+  {name:'🌤️ 多云', effect:1.0, desc:'正常'},
+  {name:'❄️ 寒潮', effect:0.9, desc:'-10%'},
+  {name:'🌈 好天气', effect:1.15, desc:'+15%'}
+];
+
+var HOLIDAYS = [
+  {day:5, name:'🛒 会员日', trafficBonus:50, conversionBonus:5},
+  {day:10, name:'🎉 品类节', trafficBonus:80, conversionBonus:8},
+  {day:15, name:'💰 超级秒杀', trafficBonus:100, conversionBonus:10},
+  {day:20, name:'🧧 购物节', trafficBonus:120, conversionBonus:12},
+  {day:25, name:'🎁 感恩季', trafficBonus:60, conversionBonus:6},
+  {day:28, name:'🔥 月末冲刺', trafficBonus:40, conversionBonus:4}
+];
+
+var MARKET_TRENDS = [
+  {name:'📈 市场火热', trafficMod:1.3, conversionMod:1.2, desc:'消费需求旺盛'},
+  {name:'📉 市场低迷', trafficMod:0.7, conversionMod:0.8, desc:'消费意愿下降'},
+  {name:'🔥 竞争激烈', trafficMod:0.9, conversionMod:0.85, desc:'同行疯狂内卷'},
+  {name:'✨ 蓝海机遇', trafficMod:1.2, conversionMod:1.1, desc:'细分市场崛起'},
+  {name:'⚡ 流量波动', trafficMod:1.0, conversionMod:1.0, desc:'平台算法调整'},
+  {name:'🎯 精准流量', trafficMod:0.9, conversionMod:1.3, desc:'流量质量提升'}
+];
+
+var marketTrend = MARKET_TRENDS[0];
+
+var EVENTS_POSITIVE = [
+  {title:'🎉 平台扶持', desc:'获得流量扶持机会!', choices:[
+    {text:'✅ 接受扶持', action:function(){G.traffic+=80;G.brand+=5;tip('流量+80!')}},
+    {text:'📦 争取更多', action:function(){if(Math.random()>0.5){G.traffic+=120;G.money+=2000;tip('大成功!')}else{G.traffic+=40;tip('小成功')}}}
+  ]},
+  {title:'💝 老客大单', desc:'老客户要批量采购50件', choices:[
+    {text:'💰 原价成交', action:function(){var r=G.product?G.product.price*50:3000;G.money+=r;G.stock-=50;tip('+¥'+r)}},
+    {text:'🤝 优惠换长期', action:function(){var r=G.product?G.product.price*45:2700;G.money+=r;G.stock-=50;G.repeatRate+=5;tip('复购+5%')}}
+  ]},
+  {title:'⭐ 好评如潮', desc:'收到大量5星好评!', choices:[
+    {text:'🎁 回馈客户', action:function(){G.rating+=0.15;G.money-=500;tip('评分+0.15')}},
+    {text:'📸 整理素材', action:function(){G.brand+=8;G.conversion+=1;tip('品牌+8')}}
+  ]},
+  {title:'🔥 博主推荐', desc:'小红书博主推荐了你的产品', choices:[
+    {text:'🙏 送礼感谢', action:function(){G.traffic+=60;G.money-=300;tip('流量+60')}},
+    {text:'💬 深度合作', action:function(){if(G.brand>40){G.traffic+=150;G.brand+=15;G.money-=2000;tip('大成功!')}else{tip('品牌力不足被拒')}}}
+  ]},
+  {title:'📺 媒体采访', desc:'电视台想采访你的创业故事', choices:[
+    {text:'✅ 接受', action:function(){G.brand+=15;G.traffic+=40;tip('品牌+15')}},
+    {text:'🙅 婉拒', action:function(){tip('保持低调')}}
+  ]},
+  {title:'🏆 获得奖项', desc:'店铺获得月度优质店铺称号!', choices:[
+    {text:'🎉 庆祝', action:function(){G.brand+=20;G.traffic+=50;G.rating+=0.1;tip('全面提升!')}}
+  ]},
+  {title:'💰 供应商返利', desc:'长期合作，供应商给你返利', choices:[
+    {text:'💵 收下', action:function(){G.money+=1500;tip('+¥1500')}},
+    {text:'🤝 换低进价', action:function(){G.conversion+=2;tip('成本降低')}}
+  ]},
+  {title:'🎁 平台补贴', desc:'平台推出商家补贴计划', choices:[
+    {text:'📝 申请', action:function(){if(G.rating>=4.3){G.money+=2000;tip('+¥2000补贴')}else{tip('评分不够失败')}}}
+  ]},
+  {title:'📦 物流降价', desc:'快递公司宣布降价10%', choices:[
+    {text:'👍 太好了', action:function(){G.money+=500;G.conversion+=1;tip('成本下降!')}}
+  ]},
+  {title:'🌟 抖音走红', desc:'产品突然在抖音火了!', choices:[
+    {text:'🔥 追投广告', action:function(){G.money-=2000;G.traffic+=200;G.brand+=10;tip('流量暴涨!')}},
+    {text:'📦 先备货', action:function(){G.stock+=100;G.money-=1500;tip('+100库存')}}
+  ]}
+];
+
+var EVENTS_NEGATIVE = [
+  {title:'😤 差评危机', desc:'收到措辞激烈的差评!', choices:[
+    {text:'💰 退款补偿', action:function(){G.money-=300;G.rating+=0.05;tip('危机化解')}},
+    {text:'📞 耐心沟通', action:function(){if(Math.random()>0.4){G.rating+=0.02;tip('沟通成功')}else{G.rating-=0.1;tip('评分-0.1')}}},
+    {text:'🙅 不管', action:function(){G.rating-=0.15;G.risk+=8;tip('评分-0.15!')}}
+  ]},
+  {title:'🏭 断货危机', desc:'供应商涨价延迟发货', choices:[
+    {text:'💵 加钱调货', action:function(){G.money-=1500;G.stock+=80;tip('+80库存')}},
+    {text:'🔍 找新供应商', action:function(){G.stock-=30;if(Math.random()>0.5){tip('找到了')}else{G.risk+=10;tip('风险+10')}}},
+    {text:'⏳ 等待', action:function(){G.traffic-=30;G.rating-=0.08;tip('损失订单')}}
+  ]},
+  {title:'🔨 恶意竞争', desc:'对手刷假单和恶意差评', choices:[
+    {text:'📢 举报', action:function(){if(Math.random()>0.3){COMPETITORS[1].share-=3;G.brand+=5;tip('举报成功!')}else{G.risk+=5;tip('等待结果')}}},
+    {text:'🛡️ 加强防护', action:function(){G.money-=800;G.risk-=5;tip('防护提升')}}
+  ]},
+  {title:'📦 物流爆仓', desc:'快递爆仓订单延迟', choices:[
+    {text:'🚀 换物流', action:function(){G.money-=1000;tip('-¥1000')}},
+    {text:'📞 安抚客户', action:function(){if(Math.random()>0.5){G.rating-=0.05;tip('小损失')}else{G.rating-=0.12;tip('评分-0.12')}}}
+  ]},
+  {title:'💔 退货潮', desc:'一批货质量问题退货暴涨', choices:[
+    {text:'💰 全退款', action:function(){G.money-=2000;G.rating-=0.05;tip('-¥2000')}},
+    {text:'🔄 换货', action:function(){G.stock-=50;G.money-=800;G.rating+=0.05;tip('口碑挽回')}},
+    {text:'🙅 拒绝', action:function(){G.rating-=0.25;G.risk+=15;tip('差评如潮!')}}
+  ]},
+  {title:'⚠️ 平台警告', desc:'收到违规警告要求整改', choices:[
+    {text:'✅ 立即改', action:function(){G.money-=500;G.risk-=10;tip('风险下降')}},
+    {text:'📝 申诉', action:function(){if(Math.random()>0.6){tip('申诉成功')}else{G.risk+=15;tip('失败风险+15')}}},
+    {text:'🙅 不管', action:function(){G.risk+=25;tip('风险+25!')}}
+  ]},
+  {title:'💸 广告涨价', desc:'行业广告成本上涨30%', choices:[
+    {text:'💰 继续投', action:function(){G.money-=800;tip('成本增加')}},
+    {text:'📉 减少投放', action:function(){G.traffic-=40;tip('流量-40')}},
+    {text:'📱 转内容营销', action:function(){G.money-=500;G.brand+=5;tip('品牌+5')}}
+  ]},
+  {title:'🦠 产品抽检', desc:'市场监管部门抽检你的产品', choices:[
+    {text:'😰 等待结果', action:function(){if(G.risk<30){G.brand+=5;tip('检测合格!')}else{G.money-=3000;G.risk+=20;tip('罚款¥3000!')}}}
+  ]},
+  {title:'📱 差评视频', desc:'买家吐槽视频火了', choices:[
+    {text:'💰 私下和解', action:function(){G.money-=1500;tip('视频下架')}},
+    {text:'📢 公开道歉', action:function(){G.brand-=10;G.rating-=0.1;tip('品牌受损')}},
+    {text:'⚖️ 法律途径', action:function(){G.money-=2000;if(Math.random()>0.5){G.brand+=5;tip('胜诉!')}else{G.brand-=15;tip('败诉...')}}}
+  ]},
+  {title:'🔥 仓库小火', desc:'仓库发生小火情', choices:[
+    {text:'📦 清点损失', action:function(){G.stock=Math.floor(G.stock*0.8);tip('库存-20%')}},
+    {text:'💰 保险理赔', action:function(){if(Math.random()>0.4){G.money+=1000;tip('获得理赔')}else{G.stock=Math.floor(G.stock*0.85);tip('理赔失败')}}}
+  ]},
+  {title:'😱 同行降价', desc:'对手大幅降价抢客', choices:[
+    {text:'📉 跟着降', action:function(){G.flags.priceCut=true;G.traffic+=30;tip('利润下降')}},
+    {text:'✨ 强调品质', action:function(){G.traffic-=30;G.brand+=5;tip('品牌+5')}},
+    {text:'🎁 送赠品', action:function(){G.money-=600;G.conversion+=2;tip('转化+2%')}}
+  ]},
+  {title:'📋 资质审核', desc:'平台要求更新店铺资质', choices:[
+    {text:'✅ 提交', action:function(){G.money-=300;tip('审核通过')}},
+    {text:'⏰ 拖延', action:function(){G.risk+=10;G.traffic-=20;tip('流量受限')}}
+  ]}
+];
+
+var EVENTS_DECISION = [
+  {title:'🎯 定价策略', desc:'竞品普遍降价，要跟进吗?', choices:[
+    {text:'📉 跟进降10%', action:function(){G.traffic+=40;G.flags.priceCut=true;tip('流量+40，利润↓')}},
+    {text:'✨ 突出差异化', action:function(){G.brand+=8;G.conversion+=1;tip('品牌+8')}},
+    {text:'🎁 保持+赠品', action:function(){G.money-=500;G.conversion+=2;tip('转化+2%')}}
+  ]},
+  {title:'📺 品牌曝光', desc:'电视购物节目邀请你', choices:[
+    {text:'📺 参加-¥3000', action:function(){G.money-=3000;G.brand+=20;G.traffic+=100;tip('品牌大涨!')}},
+    {text:'📱 提议线上合作', action:function(){if(Math.random()>0.4){G.money-=1500;G.brand+=12;G.traffic+=60;tip('达成合作')}else{tip('被拒绝')}}},
+    {text:'🙅 婉拒', action:function(){tip('无事发生')}}
+  ]},
+  {title:'👥 团队扩张', desc:'业务增长，要招聘吗?', choices:[
+    {text:'👨‍💼 招运营', action:function(){G.money-=2000;G.conversion+=2;G.traffic+=30;tip('效率提升!')}},
+    {text:'📦 招仓管', action:function(){G.money-=1500;G.stock+=50;G.risk-=5;tip('风险下降')}},
+    {text:'🤖 用工具', action:function(){G.money-=800;G.conversion+=1;tip('省钱方案')}}
+  ]},
+  {title:'🏭 供应链选择', desc:'有两个供应商可选', choices:[
+    {text:'💰 选便宜的', action:function(){G.money+=500;G.risk+=8;tip('省钱有风险')}},
+    {text:'✨ 选质量好的', action:function(){G.money-=500;G.rating+=0.08;G.brand+=5;tip('品质提升')}}
+  ]},
+  {title:'📊 数据报告', desc:'花钱买行业分析报告?', choices:[
+    {text:'💰 购买-¥1000', action:function(){G.money-=1000;G.conversion+=3;G.brand+=5;tip('洞察市场!')}},
+    {text:'🙅 不需要', action:function(){tip('省下¥1000')}}
+  ]},
+  {title:'🎨 品牌升级', desc:'设计师提议重新设计店铺', choices:[
+    {text:'✅ 全面升级-¥2500', action:function(){G.money-=2500;G.brand+=15;G.conversion+=2;tip('形象焕新!')}},
+    {text:'📦 只改包装-¥800', action:function(){G.money-=800;G.brand+=5;tip('品牌+5')}},
+    {text:'🙅 保持现状', action:function(){tip('无事发生')}}
+  ]},
+  {title:'🌐 跨境机会', desc:'有机会把产品卖到海外', choices:[
+    {text:'🚀 尝试-¥3000', action:function(){G.money-=3000;if(Math.random()>0.4){G.traffic+=100;G.brand+=15;tip('海外爆单!')}else{tip('水土不服...')}}},
+    {text:'📋 先调研', action:function(){G.money-=500;G.brand+=3;tip('获取信息')}},
+    {text:'🙅 专注国内', action:function(){tip('稳扎稳打')}}
+  ]},
+  {title:'💳 账期选择', desc:'供应商提供两种付款方式', choices:[
+    {text:'💰 现付95折', action:function(){G.money-=200;tip('省了5%')}},
+    {text:'📅 30天账期', action:function(){G.money+=500;tip('现金流改善')}}
+  ]}
+];
+
+var EVENTS_SPECIAL = [
+  {title:'🧧 大促来袭', desc:'平台大促活动开始报名!', choices:[
+    {text:'🎉 全力参与-¥2000', action:function(){G.money-=2000;G.traffic+=200;G.stock-=80;tip('大促流量!')}},
+    {text:'📦 备货优先', action:function(){G.money-=1500;G.stock+=150;tip('+150库存')}},
+    {text:'🙅 不参加', action:function(){G.traffic-=30;tip('错过大促')}}
+  ]},
+  {title:'🎄 节日营销', desc:'即将到来的节日是销售旺季!', choices:[
+    {text:'🎁 推出礼盒', action:function(){G.money-=1500;G.avgPriceBonus+=20;G.traffic+=50;tip('客单价提升!')}},
+    {text:'📣 加大广告', action:function(){G.money-=2000;G.traffic+=100;tip('流量+100')}},
+    {text:'😐 正常经营', action:function(){tip('错过旺季红利')}}
+  ]},
+  {title:'⚡ 闪购机会', desc:'平台邀请参加限时闪购', choices:[
+    {text:'✅ 参加-¥1000', action:function(){G.money-=1000;G.traffic+=150;G.stock-=60;G.rating+=0.05;tip('销量暴涨!')}},
+    {text:'🙅 放弃', action:function(){tip('保持稳定')}}
+  ]},
+  {title:'🏆 品类冲榜', desc:'距离品类前10只差一点!', choices:[
+    {text:'🔥 全力冲刺-¥3000', action:function(){G.money-=3000;if(Math.random()>0.3){G.brand+=25;G.traffic+=80;tip('冲榜成功!')}else{tip('差一点点...')}}},
+    {text:'📈 稳步提升', action:function(){G.brand+=5;tip('慢慢来')}}
+  ]}
+];
+
+var EVENTS_SMALL = [
+  {title:'💡 灵感迸发', action:function(){G.conversion+=1;tip('转化+1%')}},
+  {title:'📈 流量涌入', action:function(){G.traffic+=30;tip('流量+30')}},
+  {title:'😊 暖心好评', action:function(){G.rating+=0.03;G.brand+=2;tip('评分+0.03')}},
+  {title:'🔧 系统维护', action:function(){G.traffic-=15;tip('流量-15')}},
+  {title:'🎲 运气不错', action:function(){G.money+=500;tip('+¥500')}},
+  {title:'📦 包装升级', action:function(){G.money-=400;G.brand+=3;tip('品牌+3')}},
+  {title:'😰 客户投诉', action:function(){G.rating-=0.05;tip('评分-0.05')}},
+  {title:'🚚 物流延误', action:function(){G.rating-=0.03;tip('评分-0.03')}},
+  {title:'💬 好评返现', action:function(){G.rating+=0.05;G.money-=100;tip('评分+0.05')}},
+  {title:'📉 流量下滑', action:function(){G.traffic-=20;tip('流量-20')}},
+  {title:'🎯 精准客户', action:function(){G.conversion+=1;tip('转化+1%')}},
+  {title:'💰 意外退款', action:function(){G.money-=300;tip('-¥300')}},
+  {title:'⭐ 追加好评', action:function(){G.rating+=0.02;tip('评分+0.02')}},
+  {title:'📱 社媒转发', action:function(){G.traffic+=25;G.brand+=2;tip('小火一把')}},
+  {title:'😤 无理由退货', action:function(){G.stock+=5;G.money-=50;tip('退货处理')}},
+  {title:'🔥 小爆单', action:function(){G.traffic+=40;tip('流量+40')}},
+  {title:'💸 平台扣费', action:function(){G.money-=200;tip('服务费')}},
+  {title:'📊 数据波动', action:function(){G.conversion+=(Math.random()>0.5?1:-1);tip('转化率变化')}}
+];
+
+var EVENTS_MARKET = [
+  {title:'📈 行业利好', action:function(){G.traffic+=50;G.conversion+=2}},
+  {title:'📉 行业寒冬', action:function(){G.traffic-=30;G.conversion-=1}},
+  {title:'🏭 供应链紧张', action:function(){G.money-=500}},
+  {title:'🚚 物流旺季', action:function(){G.money-=300}},
+  {title:'💰 消费升级', action:function(){G.brand+=5;G.avgPriceBonus+=5}},
+  {title:'📱 流量红利', action:function(){G.traffic+=40}},
+  {title:'⚠️ 平台严打', action:function(){if(G.risk>40){G.risk+=15;G.traffic-=20}}},
+  {title:'🎉 消费刺激', action:function(){G.traffic+=30;G.conversion+=1}}
+];
+
+var MILESTONES = [
+  {key:'firstSale', name:'🎯 首次销售', condition:function(){return G.totalOrders>0}, reward:'+¥500'},
+  {key:'day7', name:'📅 坚持7天', condition:function(){return G.day>=7}, reward:'+¥1000'},
+  {key:'day15', name:'📅 坚持15天', condition:function(){return G.day>=15}, reward:'+¥2000'},
+  {key:'day30', name:'🏆 30天挑战', condition:function(){return G.day>=30}, reward:'+¥5000'},
+  {key:'profit10k', name:'💰 利润破万', condition:function(){return G.totalProfit>=10000}, reward:'品牌+10'},
+  {key:'profit50k', name:'💎 利润5万', condition:function(){return G.totalProfit>=50000}, reward:'品牌+20'},
+  {key:'rating48', name:'⭐ 评分4.8+', condition:function(){return G.rating>=4.8}, reward:'流量+50'},
+  {key:'orders100', name:'📦 100订单', condition:function(){return G.totalOrders>=100}, reward:'+¥1500'},
+  {key:'orders500', name:'📦 500订单', condition:function(){return G.totalOrders>=500}, reward:'+¥5000'},
+  {key:'brand50', name:'🏆 品牌50', condition:function(){return G.brand>=50}, reward:'转化+2%'},
+  {key:'brand80', name:'👑 品牌80', condition:function(){return G.brand>=80}, reward:'流量+100'},
+  {key:'rank1', name:'🥇 市场第一', condition:function(){return G.marketRank===1}, reward:'+¥10000'}
+];
+
+var currentEvent = null;
+
+function init() {
+  G.product = PRODUCTS[0];
+  G.weather = WEATHERS[0];
+  updateUI();
+  updateCompetitors();
+  updateMarketNews();
+  updateMilestones();
+  updateChart();
+  log('🎮 欢迎来到电商模拟器!', 'info');
+  log('💡 目标: 30天内利润最大化', 'info');
+  log('📊 选择产品，根据市场调整策略', 'info');
+}
+
+function updateUI() {
+  document.getElementById('money').textContent = '¥' + G.money.toLocaleString();
+  document.getElementById('stock').textContent = G.stock;
+  document.getElementById('traffic').textContent = G.traffic;
+  document.getElementById('conversion').textContent = G.conversion + '%';
+  document.getElementById('rating').textContent = G.rating.toFixed(2);
+  document.getElementById('brand').textContent = G.brand;
+  document.getElementById('risk').textContent = G.risk;
+  document.getElementById('repeatRate').textContent = G.repeatRate + '%';
+  
+  document.getElementById('ratingBar').style.width = ((G.rating-3)/2*100) + '%';
+  document.getElementById('brandBar').style.width = G.brand + '%';
+  document.getElementById('riskBar').style.width = G.risk + '%';
+  
+  document.getElementById('orders').textContent = G.daily.orders;
+  document.getElementById('revenue').textContent = '¥' + G.daily.revenue;
+  document.getElementById('cost').textContent = '¥' + G.daily.cost;
+  document.getElementById('profit').textContent = '¥' + G.daily.profit;
+  document.getElementById('profit').style.color = G.daily.profit >= 0 ? '#28a745' : '#dc3545';
+  document.getElementById('totalProfit').textContent = '¥' + G.totalProfit.toLocaleString();
+  document.getElementById('marketRank').textContent = '#' + G.marketRank;
+  
+  var seasons = ['spring','summer','autumn','winter'];
+  var seasonNames = ['🌸 春季','☀️ 夏季','🍂 秋季','❄️ 冬季'];
+  var si = Math.floor((G.day - 1) / 8) % 4;
+  G.season = seasons[si];
+  document.getElementById('dayInfo').textContent = '📆 第' + G.day + '天 | ' + seasonNames[si];
+  
+  var banner = document.getElementById('seasonBanner');
+  banner.className = 'season-banner season-' + G.season;
+  banner.textContent = seasonNames[si] + ' - ' + getSeasonTip();
+  banner.style.display = 'block';
+  
+  G.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+  document.getElementById('weatherInfo').textContent = G.weather.name + ' ' + G.weather.desc;
+  
+  G.isHoliday = false;
+  G.holidayName = '';
+  for (var i = 0; i < HOLIDAYS.length; i++) {
+    if (HOLIDAYS[i].day === G.day) {
+      G.isHoliday = true;
+      G.holidayName = HOLIDAYS[i].name;
+      break;
+    }
+  }
+  document.getElementById('holidayInfo').textContent = G.isHoliday ? G.holidayName : '';
+  
+  if (G.product) {
+    var p = G.product;
+    var seasonBonus = p.seasonBonus[G.season] || 1;
+    var bonusText = seasonBonus > 1 ? ' 📈+' + Math.round((seasonBonus-1)*100) + '%' : (seasonBonus < 1 ? ' 📉' + Math.round((seasonBonus-1)*100) + '%' : '');
+    document.getElementById('currentProduct').innerHTML = 
+      '<div class="product-name">' + p.name + bonusText + '</div>' +
+      '<div class="product-stats">售价¥' + p.price + ' | 成本¥' + p.cost + ' | 利润率' + p.margin + '%<br>' +
+      '<span style="color:#666;font-size:9px">' + p.tips + '</span></div>';
+  }
+  
+  var ratingEl = document.getElementById('rating');
+  ratingEl.className = G.rating >= 4.5 ? 'stat-value good' : (G.rating < 4.0 ? 'stat-value bad' : 'stat-value');
+  
+  checkWarnings();
+}
+
+function getSeasonTip() {
+  var tips = {
+    spring: '服装、美妆热销',
+    summer: '电子、服装旺季',
+    autumn: '家居、零食热销',
+    winter: '美妆、零食、家居旺季'
+  };
+  return tips[G.season] || '';
+}
+
+function checkWarnings() {
+  var warnings = [];
+  if (G.money < 3000) warnings.push('💰 资金紧张!');
+  if (G.stock < 30) warnings.push('📦 库存不足!');
+  if (G.rating < 4.2) warnings.push('⭐ 评分偏低!');
+  if (G.risk > 60) warnings.push('⚠️ 风险过高!');
+  if (G.traffic < 60) warnings.push('📉 流量过低!');
+  
+  var panel = document.getElementById('warningPanel');
+  var el = document.getElementById('warnings');
+  if (warnings.length > 0) {
+    panel.style.display = 'block';
+    el.innerHTML = warnings.map(function(w){return '<div style="padding:4px;background:#fff3cd;border-radius:4px;margin:3px 0;font-size:11px;color:#856404">'+w+'</div>'}).join('');
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+function updateChart() {
+  var container = document.getElementById('salesChart');
+  var data = G.salesHistory.slice(-15);
+  if (data.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#999;font-size:10px;width:100%">暂无数据</div>';
+    return;
+  }
+  var max = Math.max.apply(null, data) || 1;
+  var html = '';
+  for (var i = 0; i < data.length; i++) {
+    var h = Math.max(5, (data[i] / max) * 60);
+    html += '<div class="chart-bar" style="height:' + h + 'px" title="' + data[i] + '单"></div>';
+  }
+  container.innerHTML = html;
+}
+
+function updateMilestones() {
+  var html = '';
+  for (var i = 0; i < MILESTONES.length; i++) {
+    var m = MILESTONES[i];
+    var completed = G.achievements[m.key];
+    if (!completed && m.condition()) {
+      G.achievements[m.key] = true;
+      completed = true;
+      giveReward(m);
+      showAchievement(m.name + ' ' + m.reward);
+    }
+    html += '<div class="milestone' + (completed ? ' completed' : '') + '">' +
+      '<span>' + m.name + '</span>' +
+      '<span class="milestone-reward">' + m.reward + '</span></div>';
+  }
+  document.getElementById('milestones').innerHTML = html;
+}
+
+function giveReward(m) {
+  if (m.reward.indexOf('¥') >= 0) {
+    var amount = parseInt(m.reward.replace(/[^0-9]/g, ''));
+    G.money += amount;
+    log('🎁 成就奖励: ' + m.reward, 'event');
+  } else if (m.reward.indexOf('品牌') >= 0) {
+    var amount = parseInt(m.reward.replace(/[^0-9]/g, ''));
+    G.brand += amount;
+  } else if (m.reward.indexOf('流量') >= 0) {
+    var amount = parseInt(m.reward.replace(/[^0-9]/g, ''));
+    G.traffic += amount;
+  } else if (m.reward.indexOf('转化') >= 0) {
+    var amount = parseInt(m.reward.replace(/[^0-9]/g, ''));
+    G.conversion += amount;
+  }
+}
+
+function showAchievement(text) {
+  var el = document.getElementById('achievement');
+  el.innerHTML = '<div style="font-size:30px">🏆</div><div style="font-size:16px;font-weight:bold">成就解锁!</div><div style="margin-top:8px">' + text + '</div>';
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 3000);
+}
+
+function updateCompetitors() {
+  var totalShare = 0;
+  for (var i = 0; i < COMPETITORS.length; i++) {
+    COMPETITORS[i].share += (Math.random() - 0.5) * 3;
+    COMPETITORS[i].share = Math.max(5, Math.min(35, COMPETITORS[i].share));
+    totalShare += COMPETITORS[i].share;
+  }
+  var myShare = 100 - totalShare;
+  myShare = Math.max(5, Math.min(40, myShare + (G.brand - 30) * 0.3));
+  
+  var allShares = [{name:'你的店铺', share:myShare}];
+  for (var i = 0; i < COMPETITORS.length; i++) {
+    allShares.push({name:COMPETITORS[i].name, share:COMPETITORS[i].share});
+  }
+  allShares.sort(function(a,b){return b.share - a.share});
+  
+  for (var i = 0; i < allShares.length; i++) {
+    if (allShares[i].name === '你的店铺') {
+      G.marketRank = i + 1;
+      break;
+    }
+  }
+  
+  var html = '';
+  for (var i = 0; i < COMPETITORS.length; i++) {
+    var c = COMPETITORS[i];
+    html += '<div class="competitor"><strong>' + c.name + '</strong> ' + c.share.toFixed(1) + '% | ' + c.strategy + '</div>';
+  }
+  document.getElementById('competitors').innerHTML = html;
+}
+
+function updateMarketNews() {
+  if (G.day % 3 === 1) {
+    marketTrend = MARKET_TRENDS[Math.floor(Math.random() * MARKET_TRENDS.length)];
+  }
+  
+  if (Math.random() < 0.2) {
+    var evt = EVENTS_MARKET[Math.floor(Math.random() * EVENTS_MARKET.length)];
+    evt.action();
+    log('📰 ' + evt.title, 'event');
+  }
+  
+  var news1 = '<strong>' + marketTrend.name + '</strong> - ' + marketTrend.desc;
+  var news2 = COMPETITORS[Math.floor(Math.random() * COMPETITORS.length)].name + ' 正在促销';
+  var news3 = '品类排名: #' + Math.max(1, 10 - Math.floor(G.brand / 12));
+  
+  document.getElementById('marketNews').innerHTML = 
+    '<div class="news-item">' + news1 + '</div>' +
+    '<div class="news-item">' + news2 + '</div>' +
+    '<div class="news-item">' + news3 + '</div>';
+}
+
+function log(text, type) {
+  var el = document.getElementById('log');
+  el.innerHTML += '<div class="log-entry ' + (type || '') + '">[D' + G.day + '] ' + text + '</div>';
+  el.scrollTop = el.scrollHeight;
+}
+
+function tip(text) {
+  var el = document.getElementById('floatMsg');
+  el.textContent = text;
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 2000);
+}
+
+function showTab(name) {
+  var tabs = document.querySelectorAll('.tab');
+  var contents = document.querySelectorAll('.tab-content');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].className = 'tab';
+    contents[i].className = 'tab-content';
+  }
+  document.querySelector('.tab:nth-child(' + (name==='basic'?1:name==='marketing'?2:3) + ')').className = 'tab active';
+  document.getElementById('tab-' + name).className = 'tab-content active';
+}
+
+function act(action) {
+  switch(action) {
+    case 'purchase':
+      if (G.money < 2000) { tip('资金不足'); return; }
+      G.money -= 2000; G.stock += 100; G.daily.cost += 2000;
+      log('📦 补货+100', 'info'); tip('+100库存'); break;
+    case 'ads':
+      if (G.money < 1500) { tip('资金不足'); return; }
+      G.money -= 1500; G.traffic += 50; G.daily.cost += 1500;
+      log('📣 投放广告', 'info'); tip('流量+50'); break;
+    case 'quality':
+      if (G.money < 1500) { tip('资金不足'); return; }
+      G.money -= 1500; G.conversion += 2; G.brand += 2; G.daily.cost += 1500;
+      log('✨ 品质升级', 'info'); tip('转化+2%'); break;
+    case 'coupon':
+      if (G.money < 600) { tip('资金不足'); return; }
+      G.money -= 600; G.flags.coupon = true; G.conversion += 3; G.daily.cost += 600;
+      log('🎟️ 发优惠券', 'info'); tip('转化+3%'); break;
+    case 'customer':
+      if (G.money < 800) { tip('资金不足'); return; }
+      G.money -= 800; G.rating += 0.1; G.daily.cost += 800;
+      log('💬 客服优化', 'info'); tip('评分+0.1'); break;
+    case 'logistics':
+      if (G.money < 1000) { tip('资金不足'); return; }
+      G.money -= 1000; G.rating += 0.08; G.risk -= 3; G.daily.cost += 1000;
+      log('🚚 物流升级', 'info'); tip('评分+0.08'); break;
+    case 'flash':
+      if (G.money < 1200 || G.stock < 30) { tip('资金或库存不足'); return; }
+      G.money -= 1200; G.traffic += 80; G.stock -= 30; G.daily.cost += 1200;
+      log('⚡ 限时秒杀', 'info'); tip('流量+80'); break;
+    case 'social':
+      if (G.money < 2000) { tip('资金不足'); return; }
+      G.money -= 2000; G.brand += 5; G.traffic += 30; G.daily.cost += 2000;
+      log('📱 社媒推广', 'info'); tip('品牌+5'); break;
+    case 'kol':
+      if (G.money < 5000) { tip('资金不足'); return; }
+      G.money -= 5000; G.traffic += 150; G.brand += 10; G.daily.cost += 5000;
+      log('🌟 网红合作', 'info'); tip('流量+150'); break;
+    case 'bundle':
+      if (G.money < 1000) { tip('资金不足'); return; }
+      G.money -= 1000; G.flags.bundle = true; G.avgPriceBonus += 15; G.daily.cost += 1000;
+      log('🎁 组合套餐', 'info'); tip('客单价+15%'); break;
+    case 'vip':
+      if (G.money < 3000 || G.flags.vip) { tip(G.flags.vip ? '已开通' : '资金不足'); return; }
+      G.money -= 3000; G.flags.vip = true; G.repeatRate += 8; G.daily.cost += 3000;
+      log('👑 会员体系', 'info'); tip('复购+8%'); break;
+    case 'priceCut':
+      G.flags.priceCut = true; G.traffic += 100;
+      log('📉 降价促销', 'info'); tip('流量+100，利润-20%'); break;
+  }
+  updateUI();
+}
+
+function nextDay() {
+  var baseOrders = G.traffic * (G.conversion / 100);
+  
+  if (G.product) {
+    var p = G.product;
+    if (p.demand === 'high') baseOrders *= 1.2;
+    else if (p.demand === 'growing') baseOrders *= 1.15;
+    var seasonBonus = p.seasonBonus[G.season] || 1;
+    baseOrders *= seasonBonus;
+  }
+  
+  baseOrders *= G.weather.effect;
+  
+  if (marketTrend) {
+    baseOrders *= marketTrend.conversionMod;
+  }
+  
+  if (G.isHoliday) {
+    for (var i = 0; i < HOLIDAYS.length; i++) {
+      if (HOLIDAYS[i].day === G.day) {
+        baseOrders *= (1 + HOLIDAYS[i].conversionBonus / 100);
+        G.traffic += Math.floor(HOLIDAYS[i].trafficBonus * 0.3);
+        break;
+      }
+    }
+  }
+  
+  baseOrders *= (1 + G.repeatRate / 100);
+  baseOrders *= (0.6 + Math.random() * 0.8);
+  baseOrders = Math.floor(baseOrders);
+  
+  var actualOrders = Math.min(baseOrders, G.stock);
+  
+  var price = G.product ? G.product.price : 80;
+  var cost = G.product ? G.product.cost : 30;
+  if (G.flags.priceCut) price *= 0.8;
+  if (G.flags.coupon) price *= 0.9;
+  if (G.flags.bundle) price *= (1 + G.avgPriceBonus / 100);
+  
+  var revenue = Math.floor(actualOrders * price);
+  var productCost = Math.floor(actualOrders * cost);
+  var opCost = 200 + Math.floor(G.brand * 3) + Math.floor(G.traffic * 0.3);
+  var totalCost = productCost + G.daily.cost + opCost;
+  var profit = revenue - totalCost;
+  
+  G.daily = {orders: actualOrders, revenue: revenue, cost: totalCost, profit: profit};
+  G.money += profit;
+  G.stock -= actualOrders;
+  G.totalProfit += profit;
+  G.totalOrders += actualOrders;
+  G.salesHistory.push(actualOrders);
+  
+  if (profit > 0) {
+    log('📈 ' + actualOrders + '单, 营收¥' + revenue + ', 利润¥' + profit, 'profit');
+  } else {
+    log('📉 ' + actualOrders + '单, 营收¥' + revenue + ', 亏损¥' + Math.abs(profit), 'loss');
+  }
+  
+  if (baseOrders > G.stock && G.stock > 0) {
+    log('⚠️ 库存不足错失订单!', 'event');
+    G.rating -= 0.05;
+    G.brand -= 2;
+  }
+  
+  G.traffic = Math.max(40, Math.floor(G.traffic * 0.88));
+  G.risk = Math.max(0, G.risk - 2);
+  if (Math.random() < 0.3) G.rating += (Math.random() - 0.5) * 0.1;
+  G.rating = Math.max(3.0, Math.min(5.0, G.rating));
+  if (G.brand > 20) G.brand -= 1;
+  
+  G.flags.coupon = false;
+  G.flags.priceCut = false;
+  G.daily.cost = 0;
+  G.day++;
+  
+  updateMarketNews();
+  triggerEvent();
+  checkGameEnd();
+  updateUI();
+  updateCompetitors();
+  updateMilestones();
+  updateChart();
+}
+
+function triggerEvent() {
+  var eventBox = document.getElementById('eventBox');
+  var rand = Math.random();
+  
+  if (rand < 0.85) {
+    var eventRand = Math.random();
+    var pool;
+    
+    if (eventRand < 0.25) {
+      pool = EVENTS_POSITIVE;
+    } else if (eventRand < 0.55) {
+      pool = EVENTS_NEGATIVE;
+    } else if (eventRand < 0.75) {
+      pool = EVENTS_DECISION;
+    } else if (eventRand < 0.85 && (G.isHoliday || G.day % 5 === 0)) {
+      pool = EVENTS_SPECIAL;
+    } else {
+      var small = EVENTS_SMALL[Math.floor(Math.random() * EVENTS_SMALL.length)];
+      eventBox.innerHTML = '<div class="event"><div class="event-title">' + small.title + '</div><button class="choice" onclick="handleSmallEvent()">确定</button></div>';
+      currentEvent = small;
+      log('📌 ' + small.title, 'event');
+      return;
+    }
+    
+    if (pool && pool.length > 0) {
+      var evt = pool[Math.floor(Math.random() * pool.length)];
+      showEvent(evt);
+    }
+  } else {
+    eventBox.innerHTML = '<div style="text-align:center;padding:15px;color:#999">🌤️ 今天风平浪静</div>';
+  }
+}
+
+function showEvent(evt) {
+  var html = '<div class="event"><div class="event-title">' + evt.title + '</div><div class="event-desc">' + evt.desc + '</div>';
+  for (var i = 0; i < evt.choices.length; i++) {
+    html += '<button class="choice" onclick="handleChoice(' + i + ')">' + evt.choices[i].text + '</button>';
+  }
+  html += '</div>';
+  document.getElementById('eventBox').innerHTML = html;
+  currentEvent = evt;
+  log('❗ ' + evt.title, 'event');
+}
+
+function handleChoice(index) {
+  if (currentEvent && currentEvent.choices && currentEvent.choices[index]) {
+    currentEvent.choices[index].action();
+    document.getElementById('eventBox').innerHTML = '<div style="text-align:center;padding:15px;color:#28a745">✅ 已处理</div>';
+    currentEvent = null;
+    updateUI();
+  }
+}
+
+function handleSmallEvent() {
+  if (currentEvent && currentEvent.action) {
+    currentEvent.action();
+    document.getElementById('eventBox').innerHTML = '<div style="text-align:center;padding:15px;color:#28a745">✅ 已处理</div>';
+    currentEvent = null;
+    updateUI();
+  }
+}
+
+function checkGameEnd() {
+  if (G.money < -5000) { endGame('破产'); return; }
+  if (G.risk > 100) { endGame('封店'); return; }
+  if (G.rating < 3.0) { endGame('评分过低'); return; }
+  if (G.day > 30) { endGame('完成'); return; }
+}
+
+function endGame(reason) {
+  var score = Math.floor(G.totalProfit / 100 + G.brand * 20 + G.rating * 100 + G.totalOrders * 5 + (5 - G.marketRank) * 100);
+  if (reason !== '完成') score = Math.floor(score * 0.3);
+  
+  var rank = score > 2000 ? '👑 电商之王' : score > 1500 ? '💎 金牌卖家' : score > 1000 ? '🥇 优秀卖家' : score > 500 ? '🥈 成长卖家' : '🥉 新手卖家';
+  
+  alert('游戏结束: ' + reason + '\n\n📊 统计:\n- 天数: ' + G.day + '\n- 累计利润: ¥' + G.totalProfit.toLocaleString() + '\n- 总订单: ' + G.totalOrders + '\n- 评分: ' + G.rating.toFixed(2) + '\n- 排名: #' + G.marketRank + '\n\n🏆 得分: ' + score + '\n📈 评级: ' + rank);
+  location.reload();
+}
+
+function showProducts() {
+  var html = '';
+  for (var i = 0; i < PRODUCTS.length; i++) {
+    var p = PRODUCTS[i];
+    var sel = G.product && G.product.id === p.id ? 'selected' : '';
+    var demandTag = p.demand === 'high' ? 'tag-high' : (p.demand === 'growing' ? 'tag-growing' : 'tag-medium');
+    var compTag = p.competition === 'high' ? 'tag-high' : (p.competition === 'low' ? 'tag-low' : 'tag-medium');
+    var seasonBonus = p.seasonBonus[G.season] || 1;
+    var bonusText = seasonBonus > 1 ? ' <span style="color:#28a745">季节+' + Math.round((seasonBonus-1)*100) + '%</span>' : (seasonBonus < 1 ? ' <span style="color:#dc3545">季节' + Math.round((seasonBonus-1)*100) + '%</span>' : '');
+    
+    html += '<div class="product-card ' + sel + '" onclick="selectProduct(' + i + ')">' +
+      '<div class="product-name">' + p.name + bonusText + '</div>' +
+      '<div class="product-stats"><strong>类目:</strong> ' + p.category + '<br>' +
+      '<strong>售价:</strong> ¥' + p.price + ' | <strong>成本:</strong> ¥' + p.cost + ' | <strong>利润率:</strong> ' + p.margin + '%<br>' +
+      '<span class="tag ' + demandTag + '">需求' + (p.demand==='high'?'高':p.demand==='growing'?'增长':'中') + '</span>' +
+      '<span class="tag ' + compTag + '">竞争' + (p.competition==='high'?'激烈':p.competition==='low'?'少':'中') + '</span><br>' +
+      '<span style="color:#666">' + p.desc + '</span><br>' +
+      '<span style="color:#ff9900">💡 ' + p.tips + '</span></div></div>';
+  }
+  document.getElementById('productList').innerHTML = html;
+  document.getElementById('productModal').style.display = 'block';
+}
+
+function selectProduct(index) {
+  G.product = PRODUCTS[index];
+  log('🛍️ 切换: ' + G.product.name, 'info');
+  tip('已选择: ' + G.product.name);
+  closeProducts();
+  updateUI();
+}
+
+function closeProducts() {
+  document.getElementById('productModal').style.display = 'none';
+}
+
+function showStrategy() {
+  var p = G.product || PRODUCTS[0];
+  var seasonBonus = p.seasonBonus[G.season] || 1;
+  var seasonText = seasonBonus > 1 ? '📈 季节加成 +' + Math.round((seasonBonus-1)*100) + '%' : (seasonBonus < 1 ? '📉 季节减益 ' + Math.round((seasonBonus-1)*100) + '%' : '➡️ 季节无影响');
+  var estOrders = Math.floor(G.traffic * G.conversion / 100);
+  var daysLeft = Math.floor(G.stock / Math.max(1, estOrders));
+  
+  var upcomingHolidays = '';
+  for (var i = 0; i < HOLIDAYS.length; i++) {
+    if (HOLIDAYS[i].day > G.day && HOLIDAYS[i].day <= G.day + 10) {
+      upcomingHolidays += '<p>📌 第' + HOLIDAYS[i].day + '天: ' + HOLIDAYS[i].name + '</p>';
+    }
+  }
+  if (!upcomingHolidays) upcomingHolidays = '<p style="color:#999">暂无大型活动</p>';
+  
+  document.getElementById('strategyContent').innerHTML = 
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+    '<div style="background:#f8f9fa;padding:12px;border-radius:8px">' +
+    '<h4 style="color:#ff9900;margin:0 0 8px">📦 当前产品</h4>' +
+    '<p><strong>' + p.name + '</strong></p>' +
+    '<p>每单利润约 ¥' + (p.price - p.cost) + '</p>' +
+    '<p>' + seasonText + '</p>' +
+    '<p style="color:#666;font-size:11px">💡 ' + p.tips + '</p></div>' +
+    '<div style="background:#f8f9fa;padding:12px;border-radius:8px">' +
+    '<h4 style="color:#ff9900;margin:0 0 8px">📊 经营建议</h4>' +
+    '<p>转化率: ' + G.conversion + '% ' + (G.conversion < 10 ? '(需优化)' : '(良好)') + '</p>' +
+    '<p>流量: ' + G.traffic + ' ' + (G.traffic < 100 ? '(需曝光)' : '(正常)') + '</p>' +
+    '<p>预估日订单: ' + estOrders + '单</p>' +
+    '<p>库存可撑: ' + daysLeft + '天</p></div>' +
+    '<div style="background:#f8f9fa;padding:12px;border-radius:8px">' +
+    '<h4 style="color:#ff9900;margin:0 0 8px">🏆 竞争格局</h4>' +
+    '<p>市场排名: <strong style="color:#6f42c1">#' + G.marketRank + '</strong></p>' +
+    '<p>建议: ' + (G.brand < 50 ? '提升品牌' : G.rating < 4.5 ? '改善评分' : '维持优势') + '</p></div>' +
+    '<div style="background:#f8f9fa;padding:12px;border-radius:8px">' +
+    '<h4 style="color:#ff9900;margin:0 0 8px">📅 近期机会</h4>' +
+    upcomingHolidays + '</div></div>';
+  
+  document.getElementById('strategyModal').style.display = 'block';
+}
+
+function closeStrategy() {
+  document.getElementById('strategyModal').style.display = 'none';
+}
+
+init();
+</script>
+</body>
+</html>
